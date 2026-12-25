@@ -84,6 +84,7 @@ import { ref, computed, onMounted } from 'vue'
 import { Lock } from 'lucide-vue-next'
 import TypewriterText from './components/TypewriterText.vue'
 import TextHeart3D from './components/TextHeart3D.vue'
+import { requestMotionPermission } from './composables/motion'
 
 /* ======================================================================
    ДОБАВЛЕНО СВЕРХ ОРИГИНАЛА — настройки музыки.
@@ -216,16 +217,6 @@ function toggleMute() {
   if (audioRef.value) audioRef.value.muted = muted.value
 }
 
-// разрешение на гироскоп для параллакса — обязательно запрашивать
-// синхронно внутри клика пользователя (требование iOS Safari)
-function requestMotionPermission() {
-  if (
-    typeof DeviceOrientationEvent !== 'undefined' &&
-    typeof DeviceOrientationEvent.requestPermission === 'function'
-  ) {
-    DeviceOrientationEvent.requestPermission().catch(() => {})
-  }
-}
 /* ================== конец добавленного блока про музыку ================== */
 
 /* ======================================================================
@@ -250,8 +241,8 @@ function enterReveal(e) {
   if (e) e.stopPropagation()
   if (stage.value === 'reveal') return
   stage.value = 'reveal'
+  requestMotionPermission() // iOS спрашивает доступ только из клика
   playChorus() // добавлено: включаем музыку в момент раскрытия
-  requestMotionPermission() // добавлено: разрешение на гироскоп для параллакса
 }
 </script>
 
